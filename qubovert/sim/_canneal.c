@@ -161,8 +161,17 @@ static PyObject* c_anneal_quso(PyObject* self, PyObject* args) {
     }
 
     // create buffers for the states and values of anneal_quso.
+    if(len_state > 0 && num_anneals > INT_MAX / len_state) {
+        free(h); free(num_neighbors); free(neighbors); free(J); free(Ts);
+        return PyErr_NoMemory();
+    }
     double *values = (double*)malloc(num_anneals * sizeof(double));
     int *states = (int*)malloc(num_anneals * len_state * sizeof(int));
+    if(values == NULL || states == NULL) {
+        free(h); free(num_neighbors); free(neighbors); free(J);
+        free(Ts); free(states); free(values);
+        return PyErr_NoMemory();
+    }
 
     int initial_state_provided = (int)PyList_Size(py_initial_state);
     if(initial_state_provided) {
